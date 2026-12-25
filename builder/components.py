@@ -99,7 +99,8 @@ def hero_banner(
     logo_html = (
         f'<img src="{html.escape(logo_src, quote=True)}" '
         f'alt="IEEE El-Shorouk Academy" '
-        f'style="height:72px; width:auto; display:block; margin-left:20px;">'
+        f'width="180" '
+        f'style="width:180px; height:auto; max-width:none; display:block; margin-left:20px;">'
         if logo_src
         else ""
     )
@@ -141,7 +142,7 @@ def hero_banner(
         </div>
         <div>{badges}</div>
       </td>
-      <td style="border:none; vertical-align:middle; text-align:right; padding:0; width:1%; background:transparent;">
+      <td style="border:none; vertical-align:middle; text-align:right; padding:0; width:200px; background:transparent;">
         {logo_html}
       </td>
     </tr>

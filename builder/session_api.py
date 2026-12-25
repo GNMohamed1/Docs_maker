@@ -128,6 +128,9 @@ class SessionBuilder:
         if mode not in {"starter", "solutions"}:
             raise ValueError(f"Unsupported mode: {mode!r}. Use 'starter' or 'solutions'.")
 
+        # Dictionary keys in .code() and .exercise() are singular ("solution")
+        code_key = "solution" if mode == "solutions" else "starter"
+
         cells: list[NotebookNode] = []
 
         for kind, data in self._items:
@@ -151,7 +154,7 @@ class SessionBuilder:
             elif kind == "markdown":
                 cells.append(new_markdown_cell(data["source"]))
             elif kind == "code":
-                cells.append(new_code_cell(data[mode]))
+                cells.append(new_code_cell(data[code_key]))
             elif kind == "theory":
                 cells.append(new_markdown_cell(ui.theory_card(**data, mode=mode)))
                 # Separate editable cell so students don't accidentally break the card's HTML
@@ -173,7 +176,7 @@ class SessionBuilder:
                         )
                     )
                 )
-                cells.append(new_code_cell(data[mode]))
+                cells.append(new_code_cell(data[code_key]))
                 if data["tests"]:
                     cells.append(new_code_cell(data["tests"]))
             elif kind == "footer":
