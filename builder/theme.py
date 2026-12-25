@@ -16,7 +16,7 @@ from pathlib import Path
 # =============================================================================
 # PROJECT PATHS (auto-detected relative to this file; rarely needs editing)
 # =============================================================================
-ROOT_DIR = Path(__file__).resolve().parent.parent  # ieee-python-workshop/
+ROOT_DIR = Path(__file__).resolve().parent.parent  # project root
 ASSETS_DIR = ROOT_DIR / "assets"                   # Local logos & images
 SESSIONS_DIR = ROOT_DIR / "sessions"               # Source .py files (session_01.py, ...)
 DIST_DIR = ROOT_DIR / "dist"                       # Compiled output .ipynb files
@@ -24,44 +24,53 @@ DIST_DIR = ROOT_DIR / "dist"                       # Compiled output .ipynb file
 # =============================================================================
 # GLOBAL LOGO SETTINGS  <-- EDIT THESE
 # =============================================================================
-# 1. Local file stored inside `assets/` (used when embedding)
 LOGO_FILENAME = "logo_white.svg"
-
-# 2. Public URL for global access (Colab, GitHub preview, and online Jupyter).
-#    Leave as "" while testing locally. Once pushed to a public GitHub repo, set to:
-#    "https://raw.githubusercontent.com/USER/REPO/main/assets/logo_white.svg?sanitize=true"
 LOGO_PUBLIC_URL = "https://raw.githubusercontent.com/GNMohamed1/Docs_maker/main/assets/logo_white.svg?sanitize=true"
 
-# 3. How the logo is inserted into the notebook's <img src="..."> tag:
-#    - "auto"  : Uses LOGO_PUBLIC_URL if set; otherwise embeds the local file.
-#    - "url"   : Always uses LOGO_PUBLIC_URL (best for SVG in Colab + GitHub).
-#    - "embed" : Always base64-encodes the local file (works offline in Jupyter;
-#                note that Colab/GitHub block base64 SVGs, so use a PNG if needed).
+# "auto"  : Uses LOGO_PUBLIC_URL if set; otherwise embeds the local file.
+# "url"   : Always uses LOGO_PUBLIC_URL (best for SVG in Colab + GitHub).
+# "embed" : Always base64-encodes the local file (works offline in Jupyter;
+#           note that Colab/GitHub block base64 SVGs, so use PNG if offline).
 LOGO_MODE = "auto"
 
 # =============================================================================
 # DARK-THEME COLOR PALETTE  <-- EDIT THESE TO RE-SKIN ALL SESSIONS
 # =============================================================================
 COLORS = {
-    # Backgrounds
-    "canvas": "#070D19",        # Deepest dark (banner start, code boxes, footer, pills)
-    "surface": "#0F172A",       # Main card background (theory, exercise, callout)
-    "surface_alt": "#162033",   # Slightly lighter nested box (hints, model answers)
-    "border": "#1E293B",        # Subtle outline around cards and code blocks
+    # Layered dark surfaces (strong separation for readability on any screen)
+    "canvas": "#050A14",        # Deepest backdrop (notebook background, footer, badges)
+    "code_bg": "#080E1B",       # Recessed dark surface (code cells & snippet boxes)
+    "surface": "#0C1425",       # Main card body (theory, exercise, callout)
+    "surface_alt": "#121E36",   # Elevated card header bar, hints, model answers
+
+    # Borders (crisp enough to survive dim projectors)
+    "border": "#24344D",        # Primary card & editor outline
+    "border_subtle": "#1A273D", # Internal dividers (header separator, gutter)
 
     # IEEE Brand Accents
-    "brand_blue": "#025AB2",    # Primary blue (banner end, Code card stripe, Starter badge)
-    "brand_navy": "#003878",    # Deep navy (banner gradient midpoint, Python badge)
-    "cyan": "#38BDF8",          # Highlight glow (section headers, Theory stripe, inline code)
+    "brand_blue": "#025AB2",        # Primary IEEE blue
+    "brand_blue_bright": "#2589F5", # Brighter hover/badge blue for dark contrast
+    "brand_navy": "#003878",        # Deep IEEE navy (banner gradient midpoint)
+    "cyan": "#38BDF8",              # Primary highlight glow (rocket/HUD accent)
+    "cyan_bright": "#7DD3FC",       # Inline code text (high contrast on code_bg)
 
     # Typography
-    "text": "#F8FAFC",          # Primary readable text on dark surfaces
-    "muted": "#94A3B8",         # Subtitles, metadata, footer text
+    "text": "#FFFFFF",          # Headings, titles, and **bold** emphasis
+    "text_body": "#E2E8F0",     # Primary reading text (bright, easy on the eyes)
+    "muted": "#CBD5E1",         # Subtitles & *italic* notes
+    "label": "#94A3B8",         # Small uppercase labels & footer metadata
 
     # Semantic Accents
-    "warning": "#F59E0B",       # Hint toggle & warning callouts
-    "success": "#22C55E",       # Model answers, Warm-up badge, Solutions badge
-    "purple": "#A78BFA",        # Challenge badge & mini-project callouts
+    "warning": "#FBBF24",       # Hints & warning callouts
+    "success": "#34D399",       # Model answers, Warm-up badge, Solutions badge
+    "purple": "#C084FC",        # Challenge badge & mini-project callouts
+
+    # Soft translucent fills for badges, tinted headers, and callouts
+    "cyan_tint": "rgba(56, 189, 248, 0.12)",
+    "blue_tint": "rgba(37, 137, 245, 0.16)",
+    "success_tint": "rgba(52, 211, 153, 0.12)",
+    "warning_tint": "rgba(251, 191, 36, 0.12)",
+    "purple_tint": "rgba(192, 132, 252, 0.14)",
 }
 
 # =============================================================================
@@ -70,8 +79,6 @@ COLORS = {
 FONT_SANS = "'Montserrat', 'Segoe UI', system-ui, -apple-system, sans-serif"
 FONT_MONO = "'JetBrains Mono', 'Cascadia Code', 'Consolas', monospace"
 
-# Explicit MIME types (safer than Python's `mimetypes` module on Windows,
-# where the registry can occasionally report .svg as text/plain)
 _MIME_TYPES = {
     ".svg": "image/svg+xml",
     ".png": "image/png",
@@ -89,16 +96,10 @@ def load_logo_src(
 ) -> tuple[str | None, str]:
     """
     Resolve the logo into a value usable inside an HTML <img src="..."> tag.
-
-    Returns a tuple of `(src, description)`:
-      - `src`: A public HTTPS URL, a base64 `data:` URI, or `None` if unavailable.
-      - `description`: Short human-readable status printed by `build.py`.
-
-    Cached with `@lru_cache` so the file is only read/encoded once per build run.
+    Returns `(src, description)` and caches the result for the build run.
     """
     clean_url = public_url.strip()
 
-    # Decide which strategy to apply
     if mode not in {"auto", "url", "embed"}:
         raise ValueError(f"LOGO_MODE must be 'auto', 'url', or 'embed' (got {mode!r}).")
 
@@ -109,7 +110,6 @@ def load_logo_src(
             return None, "missing (LOGO_MODE='url' but LOGO_PUBLIC_URL is empty)"
         return clean_url, f"public URL ({clean_url})"
 
-    # Fallback / explicit embed: read the local file from assets/
     path = ASSETS_DIR / filename
     if not path.is_file():
         return None, f"missing (file not found: assets/{filename})"

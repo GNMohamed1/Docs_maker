@@ -17,6 +17,7 @@ Compile with:
 from __future__ import annotations
 
 from builder import SessionBuilder
+from builder.components import jupyter_theme_code
 
 
 def build() -> SessionBuilder:
@@ -50,13 +51,7 @@ def build() -> SessionBuilder:
     )
 
     # Quick environment check (runs cleanly in both local Jupyter and Google Colab)
-    sheet.code(
-        starter=(
-            "# Run this cell (Shift + Enter) to verify your Python version\n"
-            "import sys\n"
-            'print("Python version:", sys.version.split()[0])'
-        ),
-    )
+    sheet.code(starter=jupyter_theme_code())
 
     # =========================================================================
     # PART 1: SYNTAX & COMMENTS

@@ -130,6 +130,7 @@ class SessionBuilder:
 
         # Dictionary keys in .code() and .exercise() are singular ("solution")
         code_key = "solution" if mode == "solutions" else "starter"
+        total_sections = sum(1 for kind, _ in self._items if kind == "section")
 
         cells: list[NotebookNode] = []
 
@@ -148,7 +149,7 @@ class SessionBuilder:
                     )
                 )
             elif kind == "section":
-                cells.append(new_markdown_cell(ui.section_header(**data)))
+                cells.append(new_markdown_cell(ui.section_header(**data, total_sections=total_sections)))
             elif kind == "callout":
                 cells.append(new_markdown_cell(ui.callout(**data)))
             elif kind == "markdown":
@@ -173,6 +174,7 @@ class SessionBuilder:
                             prompt=data["prompt"],
                             difficulty=data["difficulty"],
                             hint=data["hint"],
+                            has_tests=bool(data["tests"]),
                         )
                     )
                 )
