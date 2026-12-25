@@ -8,4 +8,5 @@ dependencies = [
     "jupyterlab>=4.7.0",
     "nbformat>=5.11.1",
     "pillow>=13.0.0",
+    "vtracer>=1.0.0",
 ]
